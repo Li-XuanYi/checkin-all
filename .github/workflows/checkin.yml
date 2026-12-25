@@ -1,0 +1,56 @@
+name: 每日签到
+on:
+  schedule:
+    - cron: '0 1 * * *'  # 北京时间 09:00
+    - cron: '5 2 * * *'  # 北京时间 10:05，仅检查 Qoder 新一轮
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan 只检查配置，run 执行签到'
+        type: choice
+        options: [plan, run]
+        default: plan
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-checkin
+  cancel-in-progress: false
+
+jobs:
+  checkin:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 离线验证
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'plan'
+        env:
+          DSH_CHECKIN_NO_APP_DISCOVERY: '1'
+        run: npm test
+      - name: 按服务执行并汇总
+        env:
+          CHECKIN_MODE: ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}
+          CHECKIN_SCOPE: ${{ github.event.schedule == '5 2 * * *' && 'qoder' || 'all' }}
+          CHECKIN_MINIMAX: ${{ secrets.CHECKIN_MINIMAX }}
+          CHECKIN_LINGXI: ${{ secrets.CHECKIN_LINGXI }}
+          CHECKIN_DUMATE: ${{ secrets.CHECKIN_DUMATE }}
+          CHECKIN_ASTUDIO: ${{ secrets.CHECKIN_ASTUDIO }}
+          CHECKIN_QODER: ${{ secrets.CHECKIN_QODER }}
+          CHECKIN_TRAE: ${{ secrets.CHECKIN_TRAE }}
+          CHECKIN_DOUBAO: ${{ secrets.CHECKIN_DOUBAO }}
+          CHECKIN_CODEARTS: ${{ secrets.CHECKIN_CODEARTS }}
+          CHECKIN_BUDDY: ${{ secrets.CHECKIN_BUDDY }}
+          CHECKIN_XIAOHUANXIONG: ${{ secrets.CHECKIN_XIAOHUANXIONG }}
+          CHECKIN_TELEAGENT: ${{ secrets.CHECKIN_TELEAGENT }}
+          CHECKIN_OFFICEACE: ${{ secrets.CHECKIN_OFFICEACE }}
+        run: node bin/daily.js

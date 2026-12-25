@@ -12,7 +12,10 @@
     "lib"
   ],
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "login": "node bin/cloud.js login",
+    "sync": "node bin/cloud.js sync",
+    "accounts": "node bin/cloud.js status"
   },
   "engines": {
     "node": ">=20"

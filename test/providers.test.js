@@ -493,7 +493,7 @@ test('AStudio clientType 按平台上报：win32=21，darwin=22', () => {
 test('AStudio 凭据目录：Windows 用 USERPROFILE/.acode，macOS 用 ~/.acode', () => {
   // macOS 默认候选
   const mac = astudioStateDir({ HOME: '/Users/wf' })
-  assert.equal(mac, '/Users/wf/.acode/acode/userdata')
+  assert.equal(mac, join('/Users/wf', '.acode', 'acode', 'userdata'))
   // Windows：AStudio 用 %USERPROFILE%\.acode（Electron 惯例），不是 %APPDATA%
   const win = astudioStateDir({ USERPROFILE: 'C:\\Users\\wf', APPDATA: 'C:\\Users\\wf\\AppData\\Roaming' })
   assert.ok(win.includes('.acode'), 'AStudio 跨平台用 ~/.acode，不是 %APPDATA%')
@@ -1115,7 +1115,7 @@ test('自定义服务：提示词包含 JSON 模板和内置 id 提醒', () => {
   assert.match(p, /data\.list\[0\]/, '要说明数组下标写法')
 })
 
-test('自定义服务：凭据目录权限 600', async () => {
+test('自定义服务：凭据目录权限 600', { skip: process.platform === 'win32' && 'POSIX 权限位' }, async () => {
   const home = await mkdtemp2(join2(tmpdir2(), 'cs3-'))
   const env = { ...process.env, CHECKIN_ALL_HOME: home }
   await upsertCustomService({ id: 'permSite', checkin: { url: 'https://a.com/x' } }, env)
@@ -1131,8 +1131,8 @@ test('自定义服务：凭据目录权限 600', async () => {
 test('Qoder 目录探测：国内版优先，国际版兜底', () => {
   const dirs = qoderLoginDirs({ HOME: '/Users/demo' }, 'darwin')
   assert.equal(dirs.length, 2)
-  assert.equal(dirs[0].dir, '/Users/demo/Library/Application Support/com.qodercn.app.stable')
-  assert.equal(dirs[1].dir, '/Users/demo/Library/Application Support/com.qoder.app.stable')
+  assert.equal(dirs[0].dir, join('/Users/demo/Library/Application Support', 'com.qodercn.app.stable'))
+  assert.equal(dirs[1].dir, join('/Users/demo/Library/Application Support', 'com.qoder.app.stable'))
 })
 
 test('Qoder 目录探测：国内版先试「Qoder CN」钥匙串', () => {

@@ -1,5 +1,7 @@
 # checkin-all
 
+本 Fork 支持 **GitHub Actions 每天北京时间 09:00 签到**，10:05 单独检查 Qoder。首次在仓库根目录依次执行 `npm run login`、`npm run accounts`、`npm run sync`。详见 [12 个平台的登录方式、定时任务和授权更新](docs/ACTIONS.md)。下文保留原版本机 CLI 和 systemd 用法。
+
 每日自动签到领积分，独立 CLI（无 dsh 依赖）。fork 自 [dsh-checkin-all](https://github.com/AIcivilization/dsh-checkin-all) v1.3.12（MIT），去除了 DeepSeek Harness 插件层，保留全部签到 provider 与 CLI。
 
 内置：MiniMax Code / WPS 灵犀 / 百度 DuMate / AStudio / Qoder / Trae / 豆包 / 华为 CodeArts / 腾讯 WorkBuddy / 商汤小浣熊 / 天翼 AI / OfficeAce + Epic 免费游戏提醒。

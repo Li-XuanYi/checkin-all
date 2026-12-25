@@ -1,1 +1,9 @@
 node_modules/
+.codegraph/
+.cursor/rules/codegraph.mdc
+.env
+.env.*
+secrets.json
+auth.json
+auth-state.json
+*.lock.tmp
